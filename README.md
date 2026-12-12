@@ -3,7 +3,11 @@
 
 ThreatLens is an educational defensive security monitoring MVP that demonstrates event ingestion, simple rule-based detection, alert triage, and incident tracking through a FastAPI application and responsive dashboard.
 
-> **Scope and safety:** This is a lab/portfolio prototype, not a production SIEM. It uses synthetic events and documentation-only example IP addresses. It does not inspect live traffic or prove a host is compromised. Authentication and authorization are not implemented. Run it locally in a trusted lab; do not expose it to the public internet.
+> **Scope and safety:** This is a lab/portfolio prototype, not a production SIEM. It uses synthetic events and documentation-only example IP addresses. It does not inspect live traffic or prove a host is compromised. Optional HTTP Basic access control is available. Run it locally in a trusted lab; do not expose it to the public internet.
+
+## Local access
+
+Set THREATLENS_ANALYST_PASSWORD and/or THREATLENS_VIEWER_PASSWORD in the server environment before startup. Use unique ASCII passwords and keep values out of Git. When either is set, only configured accounts can enter. The username `viewer` is read-only and `analyst` can change records. Health remains public. Without either variable, local demo mode is open. Use loopback and synthetic data only. HTTP Basic requires TLS beyond localhost. Run tests in a clean environment without those variables.
 
 ## Features
 - FastAPI REST API and interactive OpenAPI docs
@@ -43,7 +47,7 @@ Open http://127.0.0.1:8000 for the dashboard and http://127.0.0.1:8000/docs for 
 ```bash
 pytest -q
 ```
-The starter test suite checks the health endpoint, the example repeated-failed-login rule, and invalid alert-status handling.
+The suite covers role permissions, incident creation, status changes, the health endpoint, the example repeated-failed-login rule, and invalid alert-status handling.
 
 ## Detection limitations
 - Repeated failed-login detection is a simple count-based demonstration, not a calibrated detector.
@@ -52,7 +56,7 @@ The starter test suite checks the health endpoint, the example repeated-failed-l
 - Authentication, role-based access control, production audit logging, robust retention controls, and deployment hardening are not implemented.
 
 ## Roadmap
-- [ ] Add authentication and role-based access control
+- [x] Add optional local viewer and analyst access
 - [ ] Improve time-window aggregation and event normalization
 - [ ] Map detections to MITRE ATT&CK with sourced references
 - [ ] Add validated CSV/JSON log upload with size limits
