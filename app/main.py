@@ -2,6 +2,9 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 import os
+import secrets
+from fastapi.security import HTTPBasic
+from fastapi.responses import JSONResponse
 import sqlite3
 from typing import Optional
 
@@ -59,6 +62,27 @@ app = FastAPI(
     description="An educational defensive security monitoring and incident triage portfolio project.",
     lifespan=lifespan,
 )
+
+
+basic = HTTPBasic(auto_error=False)
+
+
+@app.middleware("http")
+async def access(request, call_next):
+    passwords = {role: os.getenv("THREATLENS_" + role.upper() + "_PASSWORD")
+                 for role in ("analyst", "viewer")}
+    if any(passwords.values()) and request.url.path != "/health":
+        try:
+            credentials = await basic(request)
+        except HTTPException:
+            credentials = None
+        expected = passwords.get(credentials.username) if credentials else None
+        if not expected or not secrets.compare_digest(expected.encode(), credentials.password.encode()):
+            return JSONResponse({"detail": "Sign in required"}, status_code=401,
+                                headers={"WWW-Authenticate": 'Basic realm="ThreatLens"'})
+        if credentials.username == "viewer" and request.method not in {"GET", "HEAD"}:
+            return JSONResponse({"detail": "Read-only account"}, status_code=403)
+    return await call_next(request)
 
 
 def now_iso():
